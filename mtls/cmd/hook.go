@@ -7,14 +7,8 @@ import (
 	"github.com/mitchellh/mapstructure"
 )
 
-// StringToLevelHookFunc allow tls.Level param to be processed
-// by the spf13/cobra and spf13/viper utility.
-// Use as following with frafos:
-//
-//	func fetchCfg() (cfg api.ServerCfg) {
-//		cmd.ReadCfg(&cfg,
-//			cmd_log.StringToSyslogHookFunc(),
-//			tls.StringToLevelHookFunc())
+// StringToLevelHookFunc returns a mapstructure hook that decodes non-empty
+// strings into mtls.Level values using Level.Set.
 func StringToLevelHookFunc() mapstructure.DecodeHookFunc {
 	return stringToLevelHookFunc
 }

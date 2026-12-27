@@ -1,3 +1,4 @@
+// Package port provides helpers for selecting TCP ports.
 package port
 
 import (
@@ -11,9 +12,9 @@ var (
 	ErrNotIP  = errors.New("provided value isn't a valid ip")
 )
 
-// GetFree return an available free port to listen on.
-// It use the synthax 'localhost:0' under the hood to attempt to listen on a
-// random port. The list ip, which default to localhost, can be parametrized.
+// GetFree asks the operating system for a free TCP port on localhost or the
+// first supplied IP address. The listener closes before GetFree returns, so
+// another process may claim the port before the caller can bind it.
 func GetFree(ip ...string) (port int, err error) {
 	var (
 		a   *net.TCPAddr

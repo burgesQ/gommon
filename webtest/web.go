@@ -1,4 +1,4 @@
-// Package webtest import some useful method to perfome assertion for testing package.
+// Package webtest provides HTTP request helpers and assertions for Go tests.
 package webtest
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// HandlerForTest implement the function signature used to check the req/resp
+// HandlerForTest checks the response before the request helper closes it.
 type HandlerForTest = func(t *testing.T, resp *http.Response)
 
 const (
@@ -20,7 +20,7 @@ const (
 	_ttlTest        = 5
 )
 
-// Body fetch and assert that the body of the http.Response is the same than expected
+// Body reads and closes the response body and checks for an exact match.
 func Body(t *testing.T, expected string, resp *http.Response, msg ...any) {
 	t.Helper()
 
@@ -31,7 +31,7 @@ func Body(t *testing.T, expected string, resp *http.Response, msg ...any) {
 	require.Equal(t, expected, fetchBody(t, resp), msg...)
 }
 
-// Body fetch and assert that the body of the http.Response is the same than expected
+// BodyStr compares the supplied bytes with the expected string.
 func BodyStr(t *testing.T, expected string, body []byte, msg ...any) {
 	t.Helper()
 
@@ -42,6 +42,7 @@ func BodyStr(t *testing.T, expected string, body []byte, msg ...any) {
 	require.Equal(t, expected, string(body), msg...)
 }
 
+// BodyContains reads and closes the response body and checks for a substring.
 func BodyContains(t *testing.T, expected string, resp *http.Response, msg ...any) {
 	t.Helper()
 
@@ -52,6 +53,7 @@ func BodyContains(t *testing.T, expected string, resp *http.Response, msg ...any
 	require.Contains(t, fetchBody(t, resp), expected, msg...)
 }
 
+// BodyContainsStr checks that the supplied bytes contain the expected string.
 func BodyContainsStr(t *testing.T, expected string, body []byte, msg ...any) {
 	t.Helper()
 
@@ -62,13 +64,13 @@ func BodyContainsStr(t *testing.T, expected string, body []byte, msg ...any) {
 	require.Contains(t, string(body), expected, msg...)
 }
 
-// BodyDiffere fetch and assert that the body of the http.Response differ than expected
+// BodyDiffere reads and closes the response body and checks that it differs from expected.
 func BodyDiffere(t *testing.T, expected string, resp *http.Response) {
 	t.Helper()
 	require.NotEqual(t, expected, fetchBody(t, resp))
 }
 
-// StatusCode assert the status code of the response.
+// StatusCode checks the HTTP response status code.
 func StatusCode(t *testing.T, expected int, resp *http.Response, msg ...any) {
 	t.Helper()
 
@@ -79,7 +81,7 @@ func StatusCode(t *testing.T, expected int, resp *http.Response, msg ...any) {
 	require.Equal(t, expected, resp.StatusCode, msg...)
 }
 
-// Header assert value of the given header key:vak in the htt.Response param.
+// Header checks the first value of the given response header.
 func Header(t *testing.T, key, val string, resp *http.Response) bool {
 	t.Helper()
 	// test existence
@@ -92,7 +94,7 @@ func Header(t *testing.T, key, val string, resp *http.Response) bool {
 	return true
 }
 
-// Headers assert value of the given header key:vak in the htt.Response param.
+// Headers checks the first value of each specified response header.
 func Headers(t *testing.T, resp *http.Response, kv ...[2]string) bool {
 	t.Helper()
 
@@ -108,7 +110,7 @@ func Headers(t *testing.T, resp *http.Response, kv ...[2]string) bool {
 	return true
 }
 
-// Headers assert value of the given header key:vak in the htt.Response param.
+// HeadersExact also checks that the number of response header keys matches len(kv).
 func HeadersExact(t *testing.T, resp *http.Response, kv ...[2]string) bool {
 	if !Headers(t, resp, kv...) {
 		return false
@@ -121,7 +123,7 @@ func HeadersExact(t *testing.T, resp *http.Response, kv ...[2]string) bool {
 	return true
 }
 
-// DeleteAndTestAPI run a DELETE request before running the test handler.
+// DeleteAndTestAPI sends a DELETE request and passes the response to handler.
 func DeleteAndTestAPI(t *testing.T, url string, handler HandlerForTest) {
 	t.Helper()
 
@@ -131,7 +133,7 @@ func DeleteAndTestAPI(t *testing.T, url string, handler HandlerForTest) {
 	handler(t, resp)
 }
 
-// RequestAndTestAPI request an API then run the test handler.
+// RequestAndTestAPI sends a GET request and passes the response to handler.
 func RequestAndTestAPI(t *testing.T, url string, handler HandlerForTest) {
 	t.Helper()
 
@@ -141,8 +143,8 @@ func RequestAndTestAPI(t *testing.T, url string, handler HandlerForTest) {
 	handler(t, resp)
 }
 
-// PushAndTestAPI post to an API then run the test handler.
-// The sub method try to send an `application/json` encoded content
+// PushAndTestAPI posts content to path and passes the response to handler.
+// It sets Content-Type to application/json when no headers are supplied.
 func PushAndTestAPI(t *testing.T, path string, content []byte, handler HandlerForTest, headers ...[2]string) {
 	t.Helper()
 
@@ -152,7 +154,7 @@ func PushAndTestAPI(t *testing.T, path string, content []byte, handler HandlerFo
 	handler(t, resp)
 }
 
-// FetchBody return the response body.
+// FetchBody reads and closes the response body and returns its contents as a string.
 func FetchBody(t *testing.T, resp *http.Response) string {
 	t.Helper()
 
