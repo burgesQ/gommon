@@ -1,8 +1,9 @@
+// Package mtls builds TLS configurations and listeners from certificate settings.
 package mtls
 
 import "log/slog"
 
-// Config contain the tls config passed by the config file.
+// Config holds certificate paths and TLS authentication settings.
 type Config struct {
 	// Hash is a unique hash of the cert + key + ca content.
 	Hash string `json:"hash" mapstructure:"hash"`

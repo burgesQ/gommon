@@ -1,3 +1,4 @@
+// Package generate creates certificate authorities and signed certificates.
 package generate
 
 import (

@@ -1,3 +1,5 @@
+// Package webtest builds and runs HTTP test cases. Import this package as suite
+// to distinguish it from the parent webtest package.
 package webtest
 
 import (
@@ -9,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// Case describes a request and its expected response.
 type Case struct {
 	verb     string
 	path     string
@@ -23,10 +26,12 @@ type Case struct {
 // ensure type implement interface at compile time
 var _ TestCase = (*Case)(nil)
 
+// Get200 returns a GET case that expects HTTP status 200.
 func Get200() *Case {
 	return (&Case{}).Code(http.StatusOK).Get().(*Case) //nolint: forcetypeassert
 }
 
+// Run sends the request to uri plus the case path and checks the response.
 func Run(t *testing.T, uri string, tc TestCaseRun) {
 	t.Helper()
 
@@ -64,6 +69,7 @@ func Run(t *testing.T, uri string, tc TestCaseRun) {
 	}
 }
 
+// Check verifies the status code and any configured body and header expectations.
 func Check(t *testing.T, tc TestCaseChecker, resp *http.Response) {
 	t.Helper()
 
